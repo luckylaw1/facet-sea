@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/facet_sea/facet_sea.gd" id="1_sea"]
+[ext_resource type="Script" path="res://addons/facet_sea/demo/demo.gd" id="2_demo"]
+[ext_resource type="Script" path="res://addons/facet_sea/demo/demo_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://addons/facet_sea/demo/demo_buoy.gd" id="4_buoy"]
+[ext_resource type="Shader" path="res://addons/facet_sea/shaders/floor.gdshader" id="5_floor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.22, 0.42, 0.75, 1)
+sky_horizon_color = Color(0.65, 0.78, 0.9, 1)
+ground_bottom_color = Color(0.65, 0.78, 0.9, 1)
+ground_horizon_color = Color(0.65, 0.78, 0.9, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+fog_enabled = true
+fog_light_color = Color(0.65, 0.78, 0.9, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="sand"]
+render_priority = 0
+shader = ExtResource("5_floor")
+shader_parameter/base_color = Color(0.72, 0.62, 0.44, 1)
+
+[sub_resource type="ShaderMaterial" id="rock"]
+render_priority = 0
+shader = ExtResource("5_floor")
+shader_parameter/base_color = Color(0.42, 0.4, 0.38, 1)
+
+[node name="Demo" type="Node3D" node_paths=PackedStringArray("sea")]
+script = ExtResource("2_demo")
+sea = NodePath("FacetSea")
+floor_material = SubResource("sand")
+rock_material = SubResource("rock")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.383022, -0.321394, 0, 0.642788, 0.766044, 0.5, -0.663414, 0.55667, 0, 30, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="FacetSea" type="Node3D" parent="." node_paths=PackedStringArray("sun", "world_environment")]
+script = ExtResource("1_sea")
+sun = NodePath("../Sun")
+world_environment = NodePath("../WorldEnvironment")
+caustic_materials = Array[ShaderMaterial]([SubResource("sand"), SubResource("rock")])
+
+[node name="Buoy" type="Node3D" parent="." node_paths=PackedStringArray("sea")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -14)
+script = ExtResource("4_buoy")
+sea = NodePath("../FacetSea")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4)
+far = 4000.0
+script = ExtResource("3_camera")

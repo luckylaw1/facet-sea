@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+
+config/name="Facet Sea"
+config/description="Development project for the Facet Sea addon. The addon itself is in addons/facet_sea."
+run/main_scene="res://addons/facet_sea/demo/demo.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://addons/facet_sea/icon.svg"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/facet_sea/plugin.cfg")
